@@ -1010,8 +1010,11 @@ class ServerBuilder:
                             data={
                                 "grant_type": "authorization_code",
                                 "code": code,
-                                # Use PORT env var or request port or default
-                                "redirect_uri": f"http://localhost:{os.getenv('PORT') or request.url.port or 9080}/auth/callback",
+                                # Must match the redirect_uri sent in the
+                                # authorize request: prefer OAUTH_REDIRECT_URI,
+                                # fall back to localhost for local dev.
+                                "redirect_uri": settings.oauth_redirect_uri
+                                or f"http://localhost:{os.getenv('PORT') or request.url.port or 9080}/auth/callback",
                                 "client_id": settings.ad_api_client_id,
                                 "client_secret": settings.ad_api_client_secret,
                             },
