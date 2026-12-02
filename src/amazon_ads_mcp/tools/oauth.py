@@ -113,11 +113,20 @@ class OAuthTools:
         state_store = get_oauth_state_store()
         caller_id, session_id = self._binding_from_context(ctx)
 
+        # Scope is configurable: apps approved after the Ads API scope rename
+        # use e.g. "advertising::campaign_management advertising::audiences".
+        import os
+        from urllib.parse import quote
+
+        scope = (
+            os.getenv("AMAZON_ADS_OAUTH_SCOPE") or "cpc_advertising:campaign_management"
+        ).strip()
+
         # Build base authorization URL
         base_auth_url = (
             f"https://www.amazon.com/ap/oa"
             f"?client_id={self.client_id}"
-            f"&scope=cpc_advertising:campaign_management"
+            f"&scope={quote(scope, safe=':')}"
             f"&response_type=code"
             f"&redirect_uri={self.redirect_uri}"
         )
