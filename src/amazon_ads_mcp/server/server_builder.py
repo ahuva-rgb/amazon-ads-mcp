@@ -185,11 +185,14 @@ class ServerBuilder:
         """
         # Create server with appropriate configuration
         # Include lifespan if provided for clean startup/shutdown handling
+        from .google_auth import build_google_auth
+
         server = FastMCP(
             "Amazon Ads MCP Server",
             version=__version__,
             lifespan=self.lifespan,
             tasks=settings.enable_tasks,
+            auth=build_google_auth(),
         )
 
         # Setup server-side sampling handler if enabled

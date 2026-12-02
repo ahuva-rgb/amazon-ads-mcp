@@ -190,6 +190,11 @@ def authorize_inbound_http(
         return InboundAuthResult(True, "health")
     if allow_oauth_callback and request.url.path in OAUTH_CALLBACK_PATHS:
         return InboundAuthResult(True, "oauth_callback_state_validated_later")
+    # Gefen deployment: a caller already signed in through the Google OAuth
+    # layer (FastMCP auth middleware, allowlisted emails only) is authorized.
+    scope_user = request.scope.get("user") if hasattr(request, "scope") else None
+    if getattr(scope_user, "is_authenticated", False):
+        return InboundAuthResult(True, "google_oauth", caller_id="google-oauth")
     if is_allow_unauth_http_enabled():
         logger.warning(
             "MCP_ALLOW_UNAUTH_HTTP is enabled; unauthenticated HTTP is allowed"
