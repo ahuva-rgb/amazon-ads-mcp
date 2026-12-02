@@ -100,9 +100,10 @@ class SecureTokenStore:
             # Derive key from password if not base64
             try:
                 # Try to decode as base64 first
-                key = base64.urlsafe_b64decode(key_input)
-                if len(key) != 32:
+                if len(base64.urlsafe_b64decode(key_input)) != 32:
                     raise ValueError("Invalid key length")
+                # Fernet takes the base64-encoded key, not the raw bytes
+                key = key_input.encode() if isinstance(key_input, str) else key_input
             except Exception:
                 # Not base64, derive key from password
                 from cryptography.hazmat.primitives.kdf.pbkdf2 import (
